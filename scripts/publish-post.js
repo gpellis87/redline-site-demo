@@ -39,8 +39,16 @@ const card = `      <!-- Post - newest -->
       </article>
 
       <!-- Post -->`;
-if (!/<!-- Post - newest -->/.test(bi)) { console.error('blog/index.html marker "<!-- Post - newest -->" missing'); process.exit(1); }
-bi = bi.replace(/      <!-- Post - newest -->/, card);
+// Insert in date order (newest first), so backdated posts land in the right place
+const parseDate = t => { const x = (t.match(/<span class="blog-date">(.*?)<\/span>/) || [])[1] || ''; return new Date(x + ' UTC').getTime() || 0; };
+const first = bi.indexOf('<article class="blog-card">'), lastEnd = bi.lastIndexOf('</article>') + '</article>'.length;
+if (first < 0) { console.error('No blog cards found in blog/index.html'); process.exit(1); }
+const blocks = [...bi.slice(first, lastEnd).matchAll(/<article class="blog-card">[\s\S]*?<\/article>/g)].map(m => m[0]);
+const newBlock = card.replace(/^\s*<!-- Post - newest -->\s*/, '').replace(/\s*<!-- Post -->\s*$/, '');
+blocks.push(newBlock);
+blocks.sort((p, q) => parseDate(q) - parseDate(p));
+const rebuilt = blocks.map((blk, i) => (i === 0 ? '<!-- Post - newest -->\n      ' : '<!-- Post -->\n      ') + blk).join('\n\n      ');
+bi = bi.slice(0, bi.lastIndexOf('<!--', first)) + rebuilt + bi.slice(lastEnd);
 fs.writeFileSync('blog/index.html', bi);
 
 // 3. homepage: rebuild the three newest cards from the blog index
@@ -69,10 +77,10 @@ fs.writeFileSync('index.html', ix);
 
 // 4. sitemap + llms.txt
 let sm = fs.readFileSync('sitemap.xml', 'utf8'); const sn = nlOf(sm);
-const first = sm.indexOf('  <url>' + sn + '    <loc>' + base + '/blog/', sm.indexOf(base + '/blog/</loc>') + 1);
+const smFirst = sm.indexOf('  <url>' + sn + '    <loc>' + base + '/blog/', sm.indexOf(base + '/blog/</loc>') + 1);
 const entry = ['  <url>', `    <loc>${base}/blog/${slug}.html</loc>`, `    <lastmod>${iso}</lastmod>`, '    <changefreq>monthly</changefreq>', '    <priority>0.7</priority>', '  </url>'].join(sn) + sn;
-sm = first >= 0 ? sm.slice(0, first) + entry + sm.slice(first) : sm.replace('</urlset>', entry + '</urlset>');
-sm = sm.replace(new RegExp(`(<loc>${base}/blog/</loc>\\s*<lastmod>)[^<]*`), `$1${iso}`);
+sm = smFirst >= 0 ? sm.slice(0, smFirst) + entry + sm.slice(smFirst) : sm.replace('</urlset>', entry + '</urlset>');
+sm = sm.replace(new RegExp('(<loc>'+base+'/blog/</loc>\\s*<lastmod>)([^<]*)'), (all, p, old) => p + (iso > old ? iso : old));
 fs.writeFileSync('sitemap.xml', sm);
 let ll = fs.readFileSync('llms.txt', 'utf8'); const ln = nlOf(ll);
 ll = ll.replace('## Guides: Maintenance & Warning Signs' + ln, '## Guides: Maintenance & Warning Signs' + ln + `- [${meta.title.replace(/&amp;/g, '&')}](${base}/blog/${slug}.html): ${meta.card}` + ln);
