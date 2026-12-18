@@ -60,3 +60,15 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 });
+
+/* Sticky mobile call / estimate bar */
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('.mobile-cta')) return;
+  var bar = document.createElement('div');
+  bar.className = 'mobile-cta';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Quick contact');
+  var onHome = location.pathname === '/' || /\/index\.html$/.test(location.pathname) && !/\/[^/]+\/index\.html$/.test(location.pathname);
+  bar.innerHTML = '<a class="btn btn-red" href="tel:7045629922">Call (704) 562-9922</a><a class="btn btn-outline" href="' + (onHome ? '#contact' : '/#contact') + '">Free Estimate</a>';
+  document.body.appendChild(bar);
+});
