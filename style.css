@@ -211,3 +211,21 @@ footer { background: var(--dark); padding: 56px 0 0; }
 @media (max-width: 480px) {
   .foot-grid { grid-template-columns: 1fr; }
 }
+
+/* ---- Accessibility additions (2026-12) ---- */
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 4px; }
+.hero :focus-visible, .areas-section :focus-visible, footer :focus-visible, .cta-band :focus-visible, .topbar :focus-visible, .review-featured :focus-visible { outline-color: #fff; }
+.nav-drawer:not(.open) { visibility: hidden; transition: transform .28s cubic-bezier(.4,0,.2,1), visibility 0s .28s; }
+.foot-links a, .foot-bot > div a { display: inline-block; padding: 6px 0; }
+.foot-links { gap: 2px; }
+.foot-links.two-col a { display: block; padding: 6px 0; }
+.logo-bot, .nav-drawer-section, .fe-lbl, .foot-lic { font-size: 12px; }
+@media (max-width: 768px) {
+  .nav-drawer-links a { min-height: 48px; }
+  .hamburger, .nav-drawer-close { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .svc-card:hover { transform: none; }
+}
