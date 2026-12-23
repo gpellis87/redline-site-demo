@@ -237,3 +237,14 @@ footer { background: var(--dark); padding: 56px 0 0; }
   .mobile-cta .btn { flex: 1; padding: 13px 10px; font-size: 15px; }
   body { padding-bottom: 72px; }
 }
+
+/* Accessibility pass 2026-12-23 */
+main p a:not([class]) { text-decoration: underline; text-underline-offset: 2px; }
+.post-layout > *, .hub-layout > * { min-width: 0; }
+@media (max-width: 480px) { article .cost-table th, article .cost-table td, .hub-body .cost-table th, .hub-body .cost-table td { padding: 8px 6px; overflow-wrap: anywhere; } }
+.faq-a { visibility: hidden; transition: max-height .3s ease, visibility .3s; }
+.faq-item.open .faq-a, div.faq-q + div.faq-a { visibility: visible; }
+html { scroll-padding-top: 90px; }
+@media (max-width: 768px) { html { scroll-padding-bottom: 90px; } }
+@media (forced-colors: active) { .hamburger span { background: CanvasText; } }
+.map-embed:focus-within { outline: 3px solid var(--red); outline-offset: 3px; }
